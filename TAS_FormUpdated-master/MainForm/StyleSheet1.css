@@ -1,0 +1,102 @@
+﻿
+body {
+    background-image: url('EnchantedBG.jpeg');
+    background-size: cover;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.4);
+    z-index: -1;
+    pointer-events: none;
+}
+
+.container {
+    background-color: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(6.5px);
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    padding: 40px;
+    width: 90%;
+    max-width: 800px;
+    margin: auto;
+    min-height: 550px;
+}
+
+.form-label {
+    color: white;
+}
+
+h1 {
+    font-family: 'Georgia', serif;
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: limegreen;
+    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0px -1px 0 #000, 0px 1px 0 #000, -1px 0px 0 #000, 1px 0px 0 #000;
+    letter-spacing: 1px;
+}
+
+.btn-primary {
+    background-color: #663399;
+    border-color: #663399;
+    color: white;
+    text-shadow: -0.5px -0.5px 0 #000, 0.5px -0.5px 0 #000, -0.5px 0.5px 0 #000, 0.5px 0.5px 0 #000;
+    transition: all 0.25s ease;
+    font-weight: 600;
+    padding: 10px 50px;
+    font-size: 1.1rem;
+}
+
+.btn-primary:hover {
+    background-color: #6a1b82;
+    border-color: #6a1b82;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(138, 43, 226, 0.4);
+}
+
+.btn-primary:active {
+    background-color: #5a1472;
+    border-color: #5a1472;
+    transform: translateY(0);
+}
+
+.footer-link {
+    text-align: center;
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.footer-link a {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+.footer-link a:hover {
+    color: rgba(255, 255, 255, 1);
+    text-decoration: underline;
+    transform: scale(1.1);
+    text-shadow: 0 0 8px rgba(138, 43, 226, 0.5);
+}
+
+.footer-link a:active {
+    transform: scale(0.95);
+}
+
+

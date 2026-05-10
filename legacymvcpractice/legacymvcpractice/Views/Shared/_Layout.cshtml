@@ -1,0 +1,41 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - My ASP.NET Application</title>
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+</head>
+<body>
+    <div class="nav-wrapper">
+        <nav class="navbar navbar-expand-sm navbar-dark my-custom-nav">
+            <div class="container-fluid">
+                @Html.ActionLink("MS", "Index", "Home", new { area = "" }, new { @class = "navbar-brand ms-3" })
+
+                <div class="collapse navbar-collapse justify-content-end">
+                    <ul class="navbar-nav me-3">
+                        <li>@Html.ActionLink("Home", "Index", "Home", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li>@Html.ActionLink("About", "About", "Home", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li>@Html.ActionLink("Projects", "Projects", "Home", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li>@Html.ActionLink("Skills", "Skills", "Home", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li>@Html.ActionLink("Profile", "ProfilePage", "Home", new { area = "" }, new { @class = "nav-link btn-talk" })</li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </div>
+    <div class="container body-content">
+        @RenderBody()
+        <hr />
+        <footer class="text-center text-white py-4">
+            <p>&copy; @DateTime.Now.Year - Binan, Laguna, Philippines | 
+            sandicoangelo@gmail.com | (+63)991-120-9515</p>
+        </footer>
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+</body>
+</html>

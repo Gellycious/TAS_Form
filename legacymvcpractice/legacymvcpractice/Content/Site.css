@@ -1,0 +1,176 @@
+﻿body {
+    background: radial-gradient(circle at top right, #2d5a61, #1a1a1a);
+    background-attachment: fixed;
+    color: white;
+}
+
+/* Set padding to keep content from hitting the edges */
+.body-content {
+    margin-top: 15px;
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+/* Override the default bootstrap behavior where horizontal description lists 
+   will truncate terms that are too long to fit in the left column 
+*/
+.dl-horizontal dt {
+    white-space: normal;
+}
+
+/* Set width on the form input elements since they're 100% wide by default */
+input,
+select,
+textarea {
+    max-width: 280px;
+}
+
+/* 1. The Outer Wrapper: Handles horizontal centering and top spacing */
+.nav-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center; /* This is the key for centering */
+    z-index: 1000;
+    background: transparent !important;
+    pointer-events: none; /* Allows clicks to pass through empty space */
+}
+
+/* 2. The Actual Pill: Styled for the "Floating" look */
+.my-custom-nav {
+    pointer-events: auto; /* Re-enables clicking on the buttons */
+    margin-top: 25px; /* Clean gap from the top edge */
+    background-color: rgba(30, 30, 30, 0.7) !important;
+    backdrop-filter: blur(12px);
+    border-radius: 50px;
+    /* Centering Logic */
+    width: auto; /* Grows with content */
+    min-width: 650px; /* Prevents it from looking too cramped */
+
+    display: flex;
+    align-items: center;
+    padding: 6px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+    /* 3. Bootstrap Overrides to prevent layout shifting */
+    .my-custom-nav .container-fluid {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+    }
+
+/* Equal spacing for links */
+.navbar-nav .nav-link {
+    margin: 0 15px;
+    font-weight: 500;
+    color: white !important;
+}
+
+/* Styling the "Let's Talk" / Profile Button */
+.btn-talk {
+    background-color: #4da3b0; /* Teal color from image */
+    border-radius: 25px;
+    padding: 8px 20px !important;
+    margin-left: 20px !important;
+    transition: 0.3s;
+}
+
+.btn-talk:hover {
+    background-color: #3d828d;
+    transform: scale(1.05);
+}
+
+.profilecard {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(15px);
+    border-radius: 40px; /* Rounder corners for the modern look */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    padding: 40px 30px;
+    max-width: 400px; /* Prevents it from getting too wide on large screens */
+    width: 100%;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Container to arrange them in a row */
+.social-icons {
+    display: flex;
+    justify-content: center;
+    gap: 12px; /* Spacing between the buttons */
+    margin-top: 20px;
+}
+
+/* The square-rounded clickable container */
+.social-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    overflow: hidden;
+    /* ADD THIS LINE TO REMOVE THE BLUE UNDERLINE */
+    text-decoration: none !important;
+}
+
+    /* IMPORTANT: Styling the images inside the containers */
+    /* This targets the FontAwesome Icon specifically */
+    .social-link i {
+        font-size: 1.2rem;
+        color: white; /* Ensures the icon is white */
+        transition: transform 0.3s ease;
+        display: block; /* Helps with alignment */
+    }
+
+    /* Ensure no filters are breaking the font icon */
+    .social-link i {
+        filter: none !important;
+    }
+
+    /* Hover effect to match the teal brand color */
+    .social-link:hover {
+        background: #4da3b0;
+        border-color: #4da3b0;
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(77, 163, 176, 0.4);
+        text-decoration: none !important;
+        background: #4da3b0;
+    }
+
+    .profilecard img {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        border: 3px solid #4ca1af;
+        box-shadow: 0 0 15px rgba(76, 161, 175, 0.4);
+    }
+
+    .profilecard h2 {
+        font-size: 22px;
+        margin: 10px 0;
+        color: #ffffff;
+    }
+
+    .profilecard .title {
+        font-size: 16px;
+        color: #4ca1af;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .profilecard p {
+        font-size: 14px;
+        color: #d1d8e0;
+        margin-bottom: 20px;
+    }
+

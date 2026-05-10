@@ -1,0 +1,231 @@
+﻿
+body {
+    background-color: #f4f6f9;
+    overflow-x: hidden;
+    font-family: Arial, sans-serif;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 260px;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    background: #5E1675;
+    padding-top: 20px;
+    color: white;
+    z-index: 1000;
+    border-radius: 0 20px 20px 0;
+}
+
+.sidebar h3 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-weight: bold;
+}
+
+    .sidebar .nav-link {
+        color: #cbd5e1;
+        padding: 14px 25px;
+        transition: 0.3s;
+        font-size: 15px;
+        margin: 0 10px;
+        border-radius: 8px;
+    }
+
+        .sidebar .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 12px;
+        }
+
+        .sidebar .nav-link.active {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 10px;
+        }
+
+/* Main Content */
+.main-content {
+    margin-left: 260px;
+    padding: 25px;
+    transition: margin-left 0.3s ease;
+}
+
+/* Top Cards */
+.dashboard-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    padding: 20px;
+    background: white;
+    transition: 0.3s;
+}
+
+    .dashboard-card:hover {
+        transform: translateY(-3px);
+    }
+
+.card-title {
+    font-size: 15px;
+    color: #6c757d;
+    margin-bottom: 10px;
+}
+
+.card-value {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+/* Chart Containers */
+.chart-container {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    min-height: 350px;
+}
+
+.chart-placeholder {
+    height: 250px;
+    border: 2px dashed #ced4da;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6c757d;
+    font-size: 18px;
+    margin-top: 20px;
+}
+
+/* Recent Submission */
+.recent-container {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+.submission-list {
+    min-height: 350px;
+    overflow: hidden;
+}
+
+.submission-item {
+    border-bottom: 1px solid #e9ecef;
+    padding: 15px 0;
+}
+
+    .submission-item:last-child {
+        border-bottom: none;
+    }
+
+.status {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.approved {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.processing {
+    background: #cfe2ff;
+    color: #084298;
+}
+
+/* Header */
+.top-header {
+    display: grid; /* Using grid is often easier for perfect centering */
+    grid-template-columns: 1fr auto 1fr; /* Creates 3 equal sections */
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.tasrf-title {
+    grid-column: 2; /* Forces the title into the middle column */
+    font-family: 'Georgia', serif;
+    color: #28a745;
+    font-weight: bold;
+    font-size: 50px;
+    text-transform: uppercase;
+    -webkit-text-stroke: 1px #ffff00;
+    text-shadow: 1px 1px 0px #ffff00;
+    letter-spacing: 1px;
+    margin: 0; /* Remove default margins to keep centering perfect */
+    text-align: center;
+}
+
+.top-header div:last-child {
+    grid-column: 3;
+    text-align: right; /* Keeps the button pushed to the right */
+}
+
+/* Pagination */
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #e9ecef;
+}
+
+.pagination-btn {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #dee2e6;
+    background-color: white;
+    color: #495057;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.pagination-btn:hover {
+    border-color: #0d6efd;
+    color: #0d6efd;
+    background-color: #f0f6ff;
+}
+
+.pagination-btn.active {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: white;
+}
+
+.pagination-btn:active {
+    transform: scale(0.95);
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: #5E1675;
+    border-color: #5E1675;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: #7a1f96;
+    border-color: #7a1f96;
+    border-radius: 12px;
+}
+
+.btn-primary:active {
+    background-color: #4a0f5e;
+    border-color: #4a0f5e;
+    border-radius: 8px;
+    transform: scale(0.95);
+}
+
