@@ -1,28 +1,34 @@
-﻿using System.Collections.Generic;
+﻿using System.Data.Entity; // Important for .Include()
+using System.Linq;
 using System.Web.Mvc;
-using Vidly.Models; // Ensure this matches your project namespace
+using Vidly.Models;
 
 namespace Vidly.Controllers
 {
     public class MoviesController : Controller
     {
-        // GET: Movies
+        private ApplicationDbContext _context;
+
+        public MoviesController()
+        {
+            _context = new ApplicationDbContext();
+        }
+
         public ViewResult Index()
         {
-            var movies = GetMovies();
-
+            // Fetch movies and "Include" the Genre details
+            var movies = _context.Movies.Include(m => m.Genre).ToList();
             return View(movies);
         }
 
-        private IEnumerable<Movie> GetMovies()
+        public ActionResult Details(int id)
         {
-            return new List<Movie>
-            {
-                new Movie { Id = 1, Name = "Shrek" },
-                new Movie { Id = 2, Name = "Wall-e" },
-                new Movie { Id = 3, Name = "How to train your dragon" },
-                new Movie { Id = 4, Name = "The Incredibles" }
-            };
+            var movie = _context.Movies.Include(m => m.Genre).SingleOrDefault(m => m.Id == id);
+
+            if (movie == null)
+                return HttpNotFound();
+
+            return View(movie);
         }
     }
 }
