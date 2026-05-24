@@ -1,31 +1,160 @@
-﻿﻿@{
-    ViewBag.Title = "Home Page";
+﻿@using Vidly.Models
+@model LoginViewModel
+@{
+    ViewBag.Title = "Welcome to Vidly";
 }
 
-<div class="jumbotron">
-    <h1>ASP.NET</h1>
-    <p class="lead">ASP.NET is a free web framework for building great Web sites and Web applications using HTML, CSS and JavaScript.</p>
-    <p><a href="http://asp.net" class="btn btn-primary btn-lg">Learn more &raquo;</a></p>
+<div class="container-fluid p-0" style="min-height: calc(100vh - 56px);">
+    <div class="row g-0" style="min-height: calc(100vh - 56px);">
+
+        <div class="col-md-6 d-flex flex-column justify-content-between bg-white px-5 py-5 text-dark">
+
+            <div class="mt-3">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <i class="bi bi-film fs-1 text-primary"></i>
+                    <span class="display-5 fw-bold tracking-tight m-0 text-primary">Vidly</span>
+                </div>
+                <h2 class="fw-light text-secondary">Intelligent Media & Rental Fleet Management</h2>
+            </div>
+
+            <div class="mb-5 bg-light p-4 rounded-3 border border-secondary border-opacity-25 shadow-sm">
+                <h5 class="fw-bold mb-2 text-dark"><i class="bi bi-lightning-charge-fill me-1 text-warning"></i> Quick Terminal Dashboard</h5>
+                <p class="m-0 text-muted small lh-base">
+                    Authorized operators can instantly update inventory status records, track subscriber transaction rentals, and execute continuous real-time stock processing dynamically.
+                </p>
+            </div>
+
+            <p class="small text-muted m-0">&copy; @DateTime.Now.Year Vidly Network Systems Inc.</p>
+        </div>
+
+        <div class="col-md-6 d-flex align-items-center justify-content-center bg-dark px-4 py-5" style="color: #e0e0e0; background-color: #1a1a1a !important;">
+            <div class="w-100" style="max-width: 440px;">
+
+                <ul class="nav nav-pills nav-fill mb-5 bg-secondary bg-opacity-10 p-1 rounded-pill border border-secondary border-opacity-25" id="authTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active rounded-pill fw-bold" id="login-tab" data-bs-toggle="tab" data-bs-target="#loginPanel" type="button" role="tab" aria-controls="loginPanel" aria-selected="true">
+                            <i class="bi bi-shield-lock me-1"></i> Sign In
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill fw-bold" id="register-tab" data-bs-toggle="tab" data-bs-target="#registerPanel" type="button" role="tab" aria-controls="registerPanel" aria-selected="false">
+                            <i class="bi bi-person-plus me-1"></i> Sign Up
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="authTabsContent">
+
+                    <div class="tab-pane fade show active" id="loginPanel" role="tabpanel" aria-labelledby="login-tab">
+                        <div class="mb-4">
+                            <h4 class="fw-bold text-white mb-1 tracking-tight">Sign into your account</h4>
+                            <p class="text-white-50 small m-0" style="font-size: 0.8rem;">Please input your enterprise clearance credentials.</p>
+                        </div>
+
+                        @using (Html.BeginForm("Login", "Account", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { role = "form", autocomplete = "off" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger small py-1.5 mb-3 border-0 rounded-3 text-stretch shadow-sm" })
+
+                            <div class="mb-3">
+                                <label for="loginEmail" class="form-label text-white-50 small mb-1 fw-medium" style="font-size: 0.76rem;">Email address</label>
+                                @Html.TextBoxFor(m => m.Email, new { @class = "form-control form-control-sm bg-white bg-opacity-5 border-white border-opacity-10 text-white py-2 px-3 custom-input", placeholder = "name@example.com", id = "loginEmail" })
+                                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small mt-1 d-block", style = "font-size: 0.74rem;" })
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="loginPassword" class="form-label text-white-50 small mb-1 fw-medium" style="font-size: 0.76rem;">Password</label>
+                                @Html.PasswordFor(m => m.Password, new { @class = "form-control form-control-sm bg-white bg-opacity-5 border-white border-opacity-10 text-white py-2 px-3 custom-input", placeholder = "••••••••", id = "loginPassword" })
+                                @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger small mt-1 d-block", style = "font-size: 0.74rem;" })
+                            </div>
+
+                            <div class="py-2 mb-3.5 d-flex flex-column gap-2.5">
+                                <div class="form-check d-flex align-items-center gap-2 m-0 p-0">
+                                    @Html.CheckBoxFor(m => m.RememberMe, new { @class = "form-check-input bg-white bg-opacity-10 border-white border-opacity-10 shadow-none m-0", id = "rememberMeCheck", style = "width: 1rem; height: 1rem; cursor: pointer;" })
+                                    <label class="form-check-label text-white-50 small cursor-pointer ms-1.5" for="rememberMeCheck" style="font-size: 0.78rem; user-select: none; line-height: 1;">
+                                        Remember my active device session
+                                    </label>
+                                </div>
+
+                                <div class="m-0 p-0">
+                                    <a href="#" class="text-primary text-decoration-none hover-underline small transition-all opacity-90 d-inline-block" style="font-size: 0.74rem;">
+                                        Forgot password?
+                                    </a>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold shadow py-2 transition-all hover-translate d-flex align-items-center justify-content-center gap-1">
+                                LOG IN <i class="bi bi-arrow-right small"></i>
+                            </button>
+                        }
+                    </div>
+
+                    <div class="tab-pane fade" id="registerPanel" role="tabpanel" aria-labelledby="register-tab">
+                        <div class="mb-4">
+                            <h3 class="fw-bold text-white mb-1">Create Staff Account</h3>
+                            <p class="text-muted small">Register a new terminal profile into the database system.</p>
+                        </div>
+
+                        @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { role = "form" }))
+                        {
+                            @Html.AntiForgeryToken()
+
+                            <div class="mb-3">
+                                <label for="regEmail" class="form-label text-white-50 small fw-semibold">Email address</label>
+                                <input type="email" name="Email" class="form-control bg-secondary bg-opacity-10 border-secondary border-opacity-50 text-white py-2.5 px-3 custom-input" id="regEmail" placeholder="name@company.com" required />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="regPassword" class="form-label text-white-50 small fw-semibold">Password</label>
+                                <input type="password" name="Password" class="form-control bg-secondary bg-opacity-10 border-secondary border-opacity-50 text-white py-2.5 px-3 custom-input" id="regPassword" placeholder="Minimum 6 characters" required />
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="regConfirmPassword" class="form-label text-white-50 small fw-semibold">Confirm Password</label>
+                                <input type="password" name="ConfirmPassword" class="form-control bg-secondary bg-opacity-10 border-secondary border-opacity-50 text-white py-2.5 px-3 custom-input" id="regConfirmPassword" placeholder="Repeat password confirmation" required />
+                            </div>
+
+                            <button type="submit" class="btn btn-success btn-lg w-100 fw-bold fs-6 shadow-sm py-2.5 transition-all">
+                                REGISTER ACCOUNT <i class="bi bi-person-plus small"></i>
+                            </button>
+                        }
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
 </div>
 
-<div class="row">
-    <div class="col-md-4">
-        <h2>Getting started</h2>
-        <p>
-            ASP.NET MVC gives you a powerful, patterns-based way to build dynamic websites that
-            enables a clean separation of concerns and gives you full control over markup
-            for enjoyable, agile development.
-        </p>
-        <p><a class="btn btn-default" href="http://go.microsoft.com/fwlink/?LinkId=301865">Learn more &raquo;</a></p>
-    </div>
-    <div class="col-md-4">
-        <h2>Get more libraries</h2>
-        <p>NuGet is a free Visual Studio extension that makes it easy to add, remove, and update libraries and tools in Visual Studio projects.</p>
-        <p><a class="btn btn-default" href="http://go.microsoft.com/fwlink/?LinkId=301866">Learn more &raquo;</a></p>
-    </div>
-    <div class="col-md-4">
-        <h2>Web Hosting</h2>
-        <p>You can easily find a web hosting company that offers the right mix of features and price for your applications.</p>
-        <p><a class="btn btn-default" href="http://go.microsoft.com/fwlink/?LinkId=301867">Learn more &raquo;</a></p>
-    </div>
-</div>
+<style>
+    .custom-input:focus {
+        background-color: rgba(255, 255, 255, 0.05) !important;
+        color: #fff !important;
+        border-color: #0d6efd !important;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25) !important;
+    }
+
+    .nav-pills .nav-link {
+        color: #a0a0a0 !important;
+    }
+
+        .nav-pills .nav-link.active {
+            background-color: #0d6efd !important;
+            color: #fff !important;
+        }
+
+    #register-tab.active {
+        background-color: #198754 !important;
+    }
+
+    .transition-all {
+        transition: all 0.2s ease-in-out;
+    }
+</style>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+}

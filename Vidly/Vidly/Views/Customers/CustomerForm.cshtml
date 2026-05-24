@@ -1,37 +1,68 @@
 ﻿@model Vidly.ViewModels.CustomerFormViewModel
-
 @{
-    ViewBag.Title = "New";
+    ViewBag.Title = Model.Customer.Id == 0 ? "Register New Customer" : "Edit Customer Workspace";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2>New Customer</h2>
+<div class="container-fluid bg-dark text-light min-vh-100 py-5">
+    <div class="container" style="max-width: 650px;">
 
-@using (Html.BeginForm("Save", "Customers"))
+        <div class="mb-3">
+            @Html.ActionLink("➔ Back to Customers Registry", "Index", "Customers", null, new { @class = "text-info text-decoration-none small fw-bold" })
+        </div>
+
+        <div class="card bg-secondary bg-opacity-10 border border-secondary border-opacity-30 shadow-lg rounded-3">
+            <div class="card-header bg-primary bg-opacity-15 border-bottom border-secondary border-opacity-40 p-4">
+                <h3 class="text-white m-0 fw-bold">
+                    <i class="fas fa-user-edit text-primary me-2"></i>
+                    @(Model.Customer.Id == 0 ? "Initialize Subscriber Profile" : "Modify Subscriber Records")
+                </h3>
+            </div>
+
+            <div class="card-body p-4">
+                @using (Html.BeginForm("Save", "Customers", FormMethod.Post, new { id = "customerForm" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                    @Html.HiddenFor(m => m.Customer.Id)
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Customer.Name, new { @class = "form-label text-white-50 small fw-bold mb-1" })
+                        @Html.TextBoxFor(m => m.Customer.Name, new { @class = "form-control bg-dark border-secondary text-white p-2.5", placeholder = "Input full registration legal name..." })
+                        @Html.ValidationMessageFor(m => m.Customer.Name, "", new { @class = "text-danger small mt-1 d-block" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Customer.MembershipTypeId, "Assign Membership Plan Tier", new { @class = "form-label text-white-50 small fw-bold mb-1" })
+                        @Html.DropDownListFor(m => m.Customer.MembershipTypeId, new SelectList(Model.MembershipTypes, "Id", "Name"), "Select operational assignment tier...", new { @class = "form-select bg-dark border-secondary text-white p-2.5" })
+                        @Html.ValidationMessageFor(m => m.Customer.MembershipTypeId, "", new { @class = "text-danger small mt-1 d-block" })
+                    </div>
+
+                    <div class="mb-4">
+                        @Html.LabelFor(m => m.Customer.Birthdate, "Date of Birth (Optional)", new { @class = "form-label text-white-50 small fw-bold mb-1" })
+                        @Html.TextBoxFor(m => m.Customer.Birthdate, "{0:yyyy-MM-dd}", new { @class = "form-control bg-dark border-secondary text-white p-2.5", type = "date" })
+                        @Html.ValidationMessageFor(m => m.Customer.Birthdate, "", new { @class = "text-danger small mt-1 d-block" })
+                    </div>
+
+                    <div class="form-check p-3 bg-dark bg-opacity-40 border border-secondary border-opacity-20 rounded-3 mb-4 ps-5">
+                        @Html.CheckBoxFor(m => m.Customer.IsSubscribedToNewsletter, new { @class = "form-check-input border-secondary fs-5 custom-checkbox" })
+                        <label class="form-check-label text-white fw-semibold ms-2 pt-0.5" for="Customer_IsSubscribedToNewsletter">
+                            Enroll in regular marketing distribution cycles?
+                        </label>
+                        <small class="text-muted d-block mt-0.5">Subscriber will be appended to automated system informational broadcasts instantly.</small>
+                    </div>
+
+                    <div class="d-flex justify-content-end pt-2">
+                        @Html.ActionLink("Cancel Modifications", "Index", "Customers", null, new { @class = "btn btn-outline-secondary me-2 px-4" })
+                        <button type="submit" class="btn btn-primary fw-bold px-5">Commit Account Record Change</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
 {
-    <div class="form-group">
-        @Html.LabelFor(m => m.Customer.Name)
-        @Html.TextBoxFor(m => m.Customer.Name, new { @class = "form-control" })
-    </div>
-
-    <div class="form-group">
-        <label for="Birthdate">Date of Birth</label>
-        @Html.LabelFor(m => m.Customer.Birthdate)
-        @Html.TextBoxFor(m => m.Customer.Birthdate, new { @type = "date", @class = "form-control" })
-    </div>
-
-    @* ADD THE DROPDOWN HERE *@
-    <div class="form-group">
-        @Html.LabelFor(m => m.Customer.MembershipTypeId)
-        @Html.DropDownListFor(m => m.Customer.MembershipTypeId, new SelectList(Model.MembershipTypes, "Id", "Name"), "Select Membership Type", new { @class = "form-control" })
-    </div>
-
-    <div class="checkbox">
-        <label>
-            @Html.CheckBoxFor(m => m.Customer.IsSubscribedToNewsletter) Subscribed to NewsLetter?
-        </label>
-    </div>
-    @Html.HiddenFor(m => m.Customer.Id)
-
-    <button type="submit" class="btn btn-primary">Save</button>
+    @Scripts.Render("~/bundles/jqueryval")
 }

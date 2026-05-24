@@ -1,0 +1,66 @@
+﻿@model Vidly.ViewModels.MovieFormViewModel
+@{
+    ViewBag.Title = Model.Movie.Id == 0 ? "Add New Movie" : "Edit Movie Metadata";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid bg-dark text-light min-vh-100 py-5">
+    <div class="container" style="max-width: 650px;">
+
+        <div class="mb-3">
+            @Html.ActionLink("➔ Back to Inventory Catalog", "Index", "Movies", null, new { @class = "text-info text-decoration-none small fw-bold" })
+        </div>
+
+        <div class="card bg-secondary bg-opacity-10 border border-secondary border-opacity-30 shadow-lg rounded-3">
+            <div class="card-header bg-primary bg-opacity-15 border-bottom border-secondary border-opacity-40 p-4">
+                <h3 class="text-white m-0 fw-bold">
+                    <i class="fas fa-compact-disc text-primary me-2"></i>
+                    @(Model.Movie.Id == 0 ? "Register New Media Asset" : "Modify Asset Metadata Record")
+                </h3>
+            </div>
+
+            <div class="card-body p-4">
+                @using (Html.BeginForm("Save", "Movies"))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.Movie.Id)
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Movie.Name, new { @class = "form-label text-white-50 small fw-bold mb-1" })
+                        @Html.TextBoxFor(m => m.Movie.Name, new { @class = "form-control bg-dark border-secondary text-white p-2.5", placeholder = "Input cinematic release name..." })
+                        @Html.ValidationMessageFor(m => m.Movie.Name, "", new { @class = "text-danger small mt-1 d-block" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Movie.GenreId, "Genre Classification", new { @class = "form-label text-white-50 small fw-bold mb-1" })
+                        @Html.DropDownListFor(m => m.Movie.GenreId, new SelectList(Model.Genres, "Id", "Name"), "Select catalog classification...", new { @class = "form-select bg-dark border-secondary text-white p-2.5" })
+                        @Html.ValidationMessageFor(m => m.Movie.GenreId, "", new { @class = "text-danger small mt-1 d-block" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Movie.ReleaseDate, "Official Release Timestamp", new { @class = "form-label text-white-50 small fw-bold mb-1" })
+                        @Html.TextBoxFor(m => m.Movie.ReleaseDate, "{0:yyyy-MM-dd}", new { @class = "form-control bg-dark border-secondary text-white p-2.5", type = "date" })
+                        @Html.ValidationMessageFor(m => m.Movie.ReleaseDate, "", new { @class = "text-danger small mt-1 d-block" })
+                    </div>
+
+                    <div class="mb-4">
+                        @Html.LabelFor(m => m.Movie.NumberInStock, "Fleet Stock Unit Allocation count", new { @class = "form-label text-white-50 small fw-bold mb-1" })
+                        @Html.TextBoxFor(m => m.Movie.NumberInStock, new { @class = "form-control bg-dark border-secondary text-white p-2.5", type = "number", min = "0" })
+                        @Html.ValidationMessageFor(m => m.Movie.NumberInStock, "", new { @class = "text-danger small mt-1 d-block" })
+                    </div>
+
+                    <div class="d-flex justify-content-end pt-2">
+                        @Html.ActionLink("Cancel Modification", "Index", "Movies", null, new { @class = "btn btn-outline-secondary me-2 px-4" })
+                        <button type="submit" class="btn btn-primary fw-bold px-5">Commit Inventory Change</button>
+                    </div>
+                }
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section scripts
+{
+    @Scripts.Render("~/bundles/jqueryval")
+}

@@ -1,0 +1,160 @@
+﻿@model IEnumerable<TARF_System.Models.TAR_Form>
+
+@{
+    ViewBag.Title = "System Dashboard";
+}
+
+<div class="row bg-dark text-white p-3 rounded-3 mb-4 shadow-sm align-items-center justify-content-between mx-1">
+    <div class="col-md-6">
+        <h2 class="m-0 fw-bold fs-3 text-light">Dashboard</h2>
+    </div>
+    <div class="col-md-6 text-md-end text-muted small">
+        <span class="text-white">Home</span> / <span class="text-secondary">Dashboard</span>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card text-white h-100 border-0 shadow-sm" style="background-color: #007bff;">
+            <div class="card-body d-flex justify-content-between align-items-center p-4">
+                <div>
+                    <h1 class="display-5 fw-bold mb-0">150</h1>
+                    <p class="card-text mb-0 opacity-75">New Orders</p>
+                </div>
+                <i class="bi bi-cart-fill display-4 opacity-50"></i>
+            </div>
+            <a href="#" class="card-footer text-white text-center text-decoration-none small py-2 border-0 bg-black bg-opacity-25 d-block">
+                More info <i class="bi bi-arrow-right-circle-fill ms-1"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card text-white h-100 border-0 shadow-sm" style="background-color: #28a745;">
+            <div class="card-body d-flex justify-content-between align-items-center p-4">
+                <div>
+                    <h1 class="display-5 fw-bold mb-0">@ViewBag.BounceRate</h1>
+                    <p class="card-text mb-0 opacity-75">Bounce Rate</p>
+                </div>
+                <i class="bi bi-graph-up display-4 opacity-50"></i>
+            </div>
+            <a href="#" class="card-footer text-white text-center text-decoration-none small py-2 border-0 bg-black bg-opacity-25 d-block">
+                More info <i class="bi bi-arrow-right-circle-fill ms-1"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card text-dark h-100 border-0 shadow-sm" style="background-color: #ffc107;">
+            <div class="card-body d-flex justify-content-between align-items-center p-4">
+                <div>
+                    <h1 class="display-5 fw-bold mb-0">@ViewBag.UserRegistrations</h1>
+                    <p class="card-text mb-0 opacity-75 fw-semibold">User Registrations</p>
+                </div>
+                <i class="bi bi-person-plus-fill display-4 opacity-50"></i>
+            </div>
+            <a href="#" class="card-footer text-dark text-center text-decoration-none small py-2 border-0 bg-black bg-opacity-10 d-block">
+                More info <i class="bi bi-arrow-right-circle-fill ms-1"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card text-white h-100 border-0 shadow-sm" style="background-color: #dc3545;">
+            <div class="card-body d-flex justify-content-between align-items-center p-4">
+                <div>
+                    <h1 class="display-5 fw-bold mb-0">65</h1>
+                    <p class="card-text mb-0 opacity-75">Unique Visitors</p>
+                </div>
+                <i class="bi bi-pie-chart-fill display-4 opacity-50"></i>
+            </div>
+            <a href="#" class="card-footer text-white text-center text-decoration-none small py-2 border-0 bg-black bg-opacity-25 d-block">
+                More info <i class="bi bi-arrow-right-circle-fill ms-1"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm bg-dark text-white rounded-3">
+            <div class="card-header bg-transparent border-secondary py-3 d-flex justify-content-between align-items-center">
+                <h5 class="m-0 fw-bold text-light"><i class="bi bi-activity me-2"></i>Sales Value History</h5>
+                <span class="badge bg-secondary">Live Metrics</span>
+            </div>
+            <div class="card-body text-center py-5">
+                <svg viewBox="0 0 500 200" class="w-100 h-auto px-2">
+                    <path d="M 0 140 Q 100 80 200 130 T 400 70 T 500 120" fill="none" stroke="#00d2d3" stroke-width="4"></path>
+                    <path d="M 0 160 Q 120 110 230 150 T 420 90 T 500 100" fill="none" stroke="#0984e3" stroke-width="3" stroke-dasharray="5,5"></path>
+                    <line x1="0" y1="180" x2="500" y2="180" stroke="#555" stroke-width="1"></line>
+                    <line x1="0" y1="130" x2="500" y2="130" stroke="#444" stroke-width="1" stroke-dasharray="2,2"></line>
+                    <line x1="0" y1="80" x2="500" y2="80" stroke="#444" stroke-width="1" stroke-dasharray="2,2"></line>
+                </svg>
+                <p class="text-muted small mt-3 mb-0">Visual metric chart scaling dynamically tracking performance variables.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm text-white rounded-3 h-100" style="background-color: #3498db;">
+            <div class="card-header bg-transparent border-0 pt-3 d-flex justify-content-between align-items-center">
+                <h5 class="m-0 fw-bold"><i class="bi bi-geo-alt-fill me-1"></i> Regional Distribution</h5>
+                <button class="btn btn-sm btn-light bg-opacity-25 text-white border-0" type="button"><i class="bi bi-dash-lg"></i></button>
+            </div>
+            <div class="card-body d-flex flex-column justify-content-center align-items-center text-center py-4">
+                <i class="bi bi-globe display-1 mb-3 text-white-50"></i>
+                <h6 class="fw-bold">Global Target Parameters Enabled</h6>
+                <p class="small opacity-75 px-3">Active tracking nodes rendering real-time geo-coordinates on internal data relays.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="m-0 fw-bold text-dark"><i class="bi bi-list-task me-2 text-primary"></i>Active Technical Assistance Requests</h5>
+                <a href="@Url.Action("Create", "TAR")" class="btn btn-primary btn-sm px-3 shadow-sm" style="background-color: #0984e3;">
+                    <i class="bi bi-plus-lg me-1"></i> Add New Request
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Work Order No</th>
+                                <th>Requested Date</th>
+                                <th>Target Date</th>
+                                <th class="text-center">Status Tracking</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">No active assistance records found in database query.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td class="fw-bold text-primary ps-4">@item.WorkOrderNo</td>
+                                        <td>@(item.RequestDate.HasValue ? item.RequestDate.Value.ToString("MMM dd, yyyy") : "N/A")</td>
+                                        <td>@item.DateRequired.ToString("MMM dd, yyyy")</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill fw-semibold">Processed</span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

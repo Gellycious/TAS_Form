@@ -1,37 +1,42 @@
 ﻿@model IEnumerable<Vidly.Models.Customer>
 @{
-    ViewBag.Title = "Customers";
+    ViewBag.Title = "Customers Registry";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2>Customers</h2>
+<div class="container-fluid bg-dark text-light min-vh-100 py-4">
+    <div class="container">
 
-@* Move the button here, above the table *@
-<p>
-    @Html.ActionLink("NEW CUSTOMER", "New", "Customers", null, new { @class = "btn btn-primary" })
-</p>
+        <div class="card bg-secondary bg-opacity-10 border border-secondary border-opacity-20 p-4 mb-4 shadow rounded-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="text-white m-0 fw-bold-tracking-wide">
+                    <i class="fas fa-users text-primary me-2"></i>Customers Registry Profile Database
+                </h2>
+                @Html.ActionLink("Register New Customer", "New", "Customers", null, new { @class = "btn btn-primary fw-bold px-4" })
+            </div>
+        </div>
 
-<table class="table table-bordered table-hover">
-    <thead>
-        <tr>
-            <th>Customer</th>
-            <th>Membership Type</th>
-            <th>Delete</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var customer in Model)
-        {
-            <tr>
-                <td>
-                    @Html.ActionLink(customer.Name, "Edit", "Customers", new { id = customer.Id }, null)
-                </td>
-                <td>@customer.MembershipType.Name</td>
-                <td>
-                    @Html.ActionLink("Delete", "Delete", "Customers", new { id = customer.Id },
-                        new { onclick = "return confirm('Are you sure?');", @class = "text-danger" })
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+        <div class="card bg-secondary bg-opacity-5 border border-secondary border-opacity-10 shadow-lg rounded-3 overflow-hidden">
+            <table class="table table-dark table-hover m-0 align-middle">
+                <thead>
+                    <tr>
+                        <th class="text-info ps-4" style="width: 50%;">Customer Name</th>
+                        <th class="text-info" style="width: 50%;">Membership Tier Type</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var customer in Model)
+                    {
+                        <tr>
+                            <td class="ps-4 py-3">
+                                @Html.ActionLink(customer.Name, "Details", "Customers", new { id = customer.Id }, new { @class = "text-white fw-bold text-decoration-none" })
+                            </td>
+                            <td>@customer.MembershipType.Name</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>  

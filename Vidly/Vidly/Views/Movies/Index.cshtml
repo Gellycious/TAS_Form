@@ -1,26 +1,101 @@
 ﻿@model IEnumerable<Vidly.Models.Movie>
-
 @{
-    ViewBag.Title = "Movies";
+    ViewBag.Title = "Movies Catalog Inventory";
     Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Dynamic manager role status check
+    bool IsManager = User.Identity.IsAuthenticated && User.IsInRole("CanManageMovies");
 }
 
-<h2>Movies</h2>
+<div class="container-fluid bg-dark text-light min-vh-100 py-4">
+    <div class="container" style="max-width: 1100px;">
 
-<table class="table table-bordered table-hover">
-    <thead>
-        <tr>
-            <th>Movie</th>
-            <th>Genre</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var movie in Model)
-        {
-            <tr>
-                <td>@Html.ActionLink(movie.Name, "Details", "Movies", new { id = movie.Id }, null)</td>
-                <td>@movie.Genre.Name</td>
-            </tr>
-        }
-    </tbody>
-</table>
+        <div class="card bg-secondary bg-opacity-10 border border-secondary border-opacity-20 p-4 mb-4 shadow rounded-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="text-white m-0 fw-bold tracking-wide fs-3">
+                    <i class="fas fa-layer-group text-primary me-2"></i>Movies Catalog Inventory
+                </h2>
+                @if (IsManager)
+                {
+                    @Html.ActionLink("Add New Movie", "New", "Movies", null, new { @class = "btn btn-primary fw-bold px-4 shadow-sm" })
+                }
+            </div>
+        </div>
+
+        <div class="card bg-secondary bg-opacity-5 border border-secondary border-opacity-10 shadow-lg rounded-3 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover m-0 align-middle">
+                    <thead>
+                        <tr class="border-bottom border-secondary border-opacity-50 fs-6">
+                            <th scope="col" class="text-info fw-bold py-3 ps-4 text-start" style="width: @(IsManager ? "40%" : "50%");">Movie Name</th>
+                            <th scope="col" class="text-info fw-bold py-3 text-start" style="width: @(IsManager ? "25%" : "30%");">Genre Classification</th>
+                            <th scope="col" class="text-info fw-bold py-3 text-center" style="width: @(IsManager ? "15%" : "20%");">Stock Allocation</th>
+
+                            @if (IsManager)
+                            {
+                                <th scope="col" class="text-warning fw-bold py-3 text-end pe-4" style="width: 20%;">Actions Control</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var movie in Model)
+                        {
+                            <tr class="border-bottom border-secondary border-opacity-20 fs-6">
+                                <td class="py-3 ps-4 text-start">
+                                    @if (IsManager)
+                                    {
+                                        @Html.ActionLink(movie.Name, "Details", "Movies", new { id = movie.Id }, new { @class = "text-white fw-bold text-decoration-none hover-link-effect" })
+                                    }
+                                    else
+                                    {
+                                        <span class="text-white fw-bold">@movie.Name</span>
+                                    }
+                                </td>
+
+                                <td class="py-3 text-start">
+                                    <span class="text-info fw-semibold opacity-90">@movie.Genre.Name</span>
+                                </td>
+
+                                <td class="py-3 text-center">
+                                    @if (movie.NumberInStock > 0)
+                                    {
+                                        <span class="badge bg-success bg-opacity-75 border border-success px-3 py-2 rounded-pill d-inline-block shadow-sm" style="min-width: 120px; font-size: 0.825rem; color: #ffffff !important; font-weight: 700 !important;">
+                                            <i class="fas fa-check-circle me-1" style="color: #ffffff !important;"></i> @movie.NumberInStock Available
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger bg-opacity-75 border border-danger px-3 py-2 rounded-pill d-inline-block shadow-sm" style="min-width: 120px; font-size: 0.825rem; color: #ffffff !important; font-weight: 700 !important;">
+                                            <i class="fas fa-times-circle me-1" style="color: #ffffff !important;"></i> 0 Left
+                                        </span>
+                                    }
+                                </td>
+
+                                @if (IsManager)
+                                {
+                                    <td class="py-3 text-end pe-4">
+                                        @Html.ActionLink("Edit", "Edit", "Movies", new { id = movie.Id }, new { @class = "btn btn-sm btn-outline-warning me-1 fw-semibold px-3" })
+                                        @Html.ActionLink("Delete", "Delete", "Movies", new { id = movie.Id }, new { @class = "btn btn-sm btn-outline-danger fw-semibold px-3", onclick = "return confirm('Are you certain you want to purge this record entry?');" })
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .hover-link-effect:hover {
+        color: #0d6efd !important;
+        text-decoration: underline !important;
+        transition: color 0.15s ease-in-out;
+    }
+
+    th {
+        letter-spacing: 0.5px;
+    }
+</style>

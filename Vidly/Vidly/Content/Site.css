@@ -22,3 +22,35 @@ select,
 textarea {
     max-width: 280px;
 }
+.field-validation-error{
+    color: red
+}
+.input-validation-error {
+    border: 2px solid red;
+}
+/* 🛠️ FIX: Prevents browser autofill from turning the background white */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px #212529 inset !important; /* Matches your dark background */
+    -webkit-text-fill-color: #ffffff !important; /* Keeps your text color white */
+    transition: background-color 5000s ease-in-out 0s;
+}
+/* Custom Global Dark Theme Extensions */
+body {
+    background-color: #121212 !important;
+    color: #e0e0e0;
+}
+
+.container.body-content {
+    background-color: #121212;
+    min-height: 85vh;
+    padding-top: 20px;
+}
+
+/* Ensure navbar transitions smoothly into the dark interface layout */
+.navbar {
+    background-color: #1a1a1a !important;
+    border-bottom: 1px solid #2d2d2d;
+}

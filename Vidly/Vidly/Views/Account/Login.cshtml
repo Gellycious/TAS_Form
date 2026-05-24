@@ -1,65 +1,251 @@
 ﻿@using Vidly.Models
-@model LoginViewModel
+@model Vidly.ViewModels.AccountWorkspaceViewModel
 @{
-    ViewBag.Title = "Log in";
+    ViewBag.Title = "Authentication Terminal";
 }
 
-<main aria-labelledby="title">
-    <h2 id="title">@ViewBag.Title.</h2>
-    <div class="row">
-        <div class="col-md-8">
-            <section id="loginForm">
-                @using (Html.BeginForm("Login", "Account", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { role = "form" }))
-                {
-                    @Html.AntiForgeryToken()
-                    <h4>Use a local account to log in.</h4>
-                    <hr />
-                    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
-                    <div class="row">
-                        @Html.LabelFor(m => m.Email, new { @class = "col-md-2 col-form-label" })
-                        <div class="col-md-10">
-                            @Html.TextBoxFor(m => m.Email, new { @class = "form-control" })
-                            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+<style>
+    body {
+        background-color: #0b0f13 !important;
+        overflow-x: hidden;
+    }
+
+    .body-content {
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+
+    .terminal-container {
+        max-width: 820px;
+        width: 100%;
+        border-radius: 14px;
+        border: 2px solid #0d6efd;
+        overflow: hidden;
+        background-color: #11161d;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+    }
+
+    .form-panel {
+        background-color: #11161d;
+        padding: 2.2rem 2rem;
+    }
+
+    .info-panel {
+        background: linear-gradient(135deg, #0a2540 0%, #0d6efd 50%, #00d4ff 100%);
+        padding: 2.5rem 2rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .custom-input {
+        background-color: #171d26 !important;
+        border: 1px solid #2d3540 !important;
+        color: #ffffff !important;
+        border-radius: 6px;
+        padding: 0.55rem 0.85rem;
+        font-size: 0.9rem;
+    }
+
+        .custom-input::placeholder {
+            color: #4f5b66;
+        }
+
+    .pill-tab-container {
+        border: 1px solid #2d3540;
+        border-radius: 30px;
+        padding: 2px;
+        display: inline-flex;
+        width: 100%;
+        background-color: #171d26;
+    }
+
+    .pill-tab {
+        border: none;
+        background: transparent;
+        color: #8b949e;
+        border-radius: 30px;
+        padding: 6px 0;
+        font-weight: 600;
+        font-size: 0.85rem;
+        flex: 1;
+        transition: all 0.2s ease;
+    }
+
+        .pill-tab.active-signin {
+            background-color: #0d6efd;
+            color: #ffffff !important;
+        }
+
+        .pill-tab.active-signup {
+            background-color: #198754;
+            color: #ffffff !important;
+        }
+
+    .btn-gradient-login {
+        background: linear-gradient(90deg, #00b4db 0%, #0083b0 100%);
+        border: none;
+        color: white;
+        font-weight: bold;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+        padding: 0.65rem;
+        transition: all 0.2s ease;
+    }
+
+        .btn-gradient-login:hover {
+            background: linear-gradient(90deg, #00c6ff 0%, #0072ff 100%);
+            color: white;
+            box-shadow: 0 0 12px rgba(0, 180, 219, 0.4);
+        }
+</style>
+
+<div class="d-flex align-items-center justify-content-center min-vh-100 px-3" style="margin-top: -50px; margin-bottom: -60px;">
+    <div class="terminal-container">
+        <div class="row g-0">
+
+            <div class="col-md-6 form-panel">
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <span class="fs-3 fw-bold text-white tracking-wide">
+                        <span class="text-primary"><i class="fas fa-film me-2"></i>Vid</span>ly
+                    </span>
+                </div>
+
+                <h4 class="text-white text-center fw-bold mb-2">Sign in to your account</h4>
+
+                <div class="pill-tab-container mb-3">
+                    <button id="signin-tab" class="pill-tab active-signin" onclick="switchAuthTab('signin')">
+                        <i class="fas fa-shield-alt me-1"></i> Sign In
+                    </button>
+                    <button id="signup-tab" class="pill-tab" onclick="switchAuthTab('signup')">
+                        <i class="fas fa-user-plus me-1"></i> Sign Up
+                    </button>
+                </div>
+
+                <div id="signin-panel">
+                    @using (Html.BeginForm("Login", "Account", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { role = "form", id = "realLoginForm" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <p class="text-muted text-center small mb-3">Please input your enterprise clearance credentials.</p>
+
+                        <div class="mb-2">
+                            @Html.LabelFor(m => m.Login.Email, "Email address", new { @class = "form-label text-light small fw-semibold mb-1" })
+                            @Html.TextBoxFor(m => m.Login.Email, new { @class = "form-control custom-input", placeholder = "name@example.com", autocomplete = "email" })
                         </div>
-                    </div>
-                    <div class="row">
-                        @Html.LabelFor(m => m.Password, new { @class = "col-md-2 col-form-label" })
-                        <div class="col-md-10">
-                            @Html.PasswordFor(m => m.Password, new { @class = "form-control" })
-                            @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.Login.Password, "Password", new { @class = "form-label text-light small fw-semibold mb-1" })
+                            @Html.PasswordFor(m => m.Login.Password, new { @class = "form-control custom-input", placeholder = "••••••••" })
                         </div>
-                    </div>
-                    <div class="row">
-                        <div class="offset-md-2 col-md-10">
-                            <div class="checkbox">
-                                @Html.CheckBoxFor(m => m.RememberMe)
-                                @Html.LabelFor(m => m.RememberMe)
-                            </div>
+
+                        <div class="mb-3 form-check">
+                            @Html.CheckBoxFor(m => m.Login.RememberMe, new { @class = "form-check-input bg-dark border-secondary" })
+                            @Html.LabelFor(m => m.Login.RememberMe, "Remember me?", new { @class = "form-check-label text-muted small" })
                         </div>
-                    </div>
-                    <div class="row">
-                        <div class="offset-md-2 col-md-10">
-                            <input type="submit" value="Log in" class="btn btn-outline-dark" />
+
+                        <button type="submit" class="btn btn-gradient-login w-100 rounded-2 mb-2">LOG IN &nbsp;➔</button>
+                        <div class="text-center">
+                            <a href="#" class="text-muted small text-decoration-none">Forgot password?</a>
                         </div>
-                    </div>
-                    <p>
-                        @Html.ActionLink("Register as a new user", "Register")
+                    }
+                </div>
+
+                <div id="signup-panel" style="display: none;">
+                    @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { role = "form", id = "realRegisterForm" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <p class="text-muted text-center small mb-3">Register security profile statements to access registries.</p>
+
+                        <div class="mb-2">
+                            @Html.LabelFor(m => m.Register.Email, "Email address", new { @class = "form-label text-light small fw-semibold mb-1" })
+                            @Html.TextBoxFor(m => m.Register.Email, new { @class = "form-control custom-input", type = "email", placeholder = "your-email@domain.com", autocomplete = "username" })
+                        </div>
+
+                        <div class="mb-2">
+                            @Html.LabelFor(m => m.Register.Password, "Choose Password", new { @class = "form-label text-light small fw-semibold mb-1" })
+                            @Html.PasswordFor(m => m.Register.Password, new { @class = "form-control custom-input", placeholder = "••••••••" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.Register.ConfirmPassword, "Confirm Password", new { @class = "form-label text-light small fw-semibold mb-1" })
+                            @Html.PasswordFor(m => m.Register.ConfirmPassword, new { @class = "form-control custom-input", placeholder = "••••••••" })
+                        </div>
+
+                        <button type="submit" class="btn btn-gradient-login w-100 rounded-2 mb-2">REGISTER PROFILE &nbsp;➔</button>
+                    }
+                </div>
+            </div>
+
+            <div class="col-md-6 info-panel text-white">
+                <h4 class="fw-bold mb-2 text-white">Intelligent Media & Rental Fleet Management</h4>
+                <div class="bg-dark bg-opacity-40 text-light p-3 rounded border border-white border-opacity-10 mt-2">
+                    <h6 class="fw-bold text-info mb-1 small">AUTHORIZED OPERATOR TERMINAL</h6>
+                    <p class="mb-0 text-white-50 small lh-base" style="font-size: 0.825rem;">
+                        Authorized operators can instantly update inventory status records, track subscriber transaction rentals, and execute continuous real-time stock processing dynamically.
                     </p>
-                    @* Enable this once you have account confirmation enabled for password reset functionality
-                        <p>
-                            @Html.ActionLink("Forgot your password?", "ForgotPassword")
-                        </p>*@
-                }
-            </section>
-        </div>
-        <div class="col-md-4">
-            <section id="socialLoginForm">
-                @Html.Partial("_ExternalLoginsListPartial", new ExternalLoginListViewModel { ReturnUrl = ViewBag.ReturnUrl })
-            </section>
+                </div>
+            </div>
+
         </div>
     </div>
-</main>
+</div>
 
-@section Scripts {
-    @Scripts.Render("~/bundles/jqueryval")
-}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    function switchAuthTab(targetTab) {
+        var signInPanel = document.getElementById('signin-panel');
+        var signUpPanel = document.getElementById('signup-panel');
+        var signInBtn = document.getElementById('signin-tab');
+        var signUpBtn = document.getElementById('signup-tab');
+
+        if (targetTab === 'signin') {
+            signInPanel.style.display = 'block';
+            signUpPanel.style.display = 'none';
+            signInBtn.className = "pill-tab active-signin";
+            signUpBtn.className = "pill-tab";
+        } else {
+            signInPanel.style.display = 'none';
+            signUpPanel.style.display = 'block';
+            signInBtn.className = "pill-tab";
+            signUpBtn.className = "pill-tab active-signup";
+        }
+    }
+
+    // 🚨 SweetAlert2 Integration for Login & Validation Errors
+    document.addEventListener("DOMContentLoaded", function () {
+
+        // 1. Catch backend authentication failure alerts
+        @if (TempData["LoginError"] != null)
+        {
+            <text>
+            Swal.fire({
+                icon: 'error',
+                title: 'Access Denied',
+                text: '@TempData["LoginError"]',
+                confirmButtonColor: '#0d6efd',
+                background: '#11161d',
+                color: '#ffffff'
+            });
+            </text>
+        }
+
+        // 2. Catch frontend client validation data state bugs
+        @if (!ViewData.ModelState.IsValid)
+        {
+            var errors = string.Join("<br/>", ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+            <text>
+            Swal.fire({
+                icon: 'warning',
+                title: 'Validation Review Required',
+                html: '@Html.Raw(errors)',
+                confirmButtonColor: '#0d6efd',
+                background: '#11161d',
+                color: '#ffffff'
+            });
+            </text>
+        }
+    });
+</script>

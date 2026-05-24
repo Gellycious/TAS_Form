@@ -3,25 +3,39 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewBag.Title - Vidly</title>
-
+    <title>@ViewBag.Title - Vidly Application</title>
     @Styles.Render("~/Content/css")
     @Scripts.Render("~/bundles/modernizr")
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        html, body {
+            background-color: #0b0f13 !important;
+            color: #f8f9fa !important;
+            min-height: 100vh; /* 🟢 FIX: Swap "min-vh-100:" out for standard "min-height:" */
+            margin: 0;
+            padding: 0;
+        }
+        /* Fixes content padding layout constraints below navbar */
+        .body-content {
+            background-color: #0b0f13 !important;
+            min-height: calc(100vh - 56px);
+            width: 100% !important;
+            max-width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+    </style>
 </head>
 <body>
     @Html.Partial("_NavBar")
 
-    <div class="container body-content">
+    <div class="container body-content bg-dark">
         @RenderBody()
-        <hr />
-        <footer>
-            <p>&copy; @DateTime.Now.Year - Vidly</p>
-        </footer>
     </div>
 
-    @* Scripts are placed at the bottom for faster page loading *@
     @Scripts.Render("~/bundles/jquery")
-    @Scripts.Render("~/bundles/lib")
+    @Scripts.Render("~/bundles/bootstrap")
     @RenderSection("scripts", required: false)
 </body>
 </html>

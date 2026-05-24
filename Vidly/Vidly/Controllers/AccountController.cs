@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using System.Data.Entity; // Added for Include operations if needed later
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -9,6 +10,7 @@ using Microsoft.AspNet.Identity;
 using Microsoft.AspNet.Identity.Owin;
 using Microsoft.Owin.Security;
 using Vidly.Models;
+using Vidly.ViewModels;
 
 namespace Vidly.Controllers
 {
@@ -17,15 +19,18 @@ namespace Vidly.Controllers
     {
         private ApplicationSignInManager _signInManager;
         private ApplicationUserManager _userManager;
+        private ApplicationDbContext _context; // Added instance context property reference
 
         public AccountController()
         {
+            _context = new ApplicationDbContext(); // Instantiating the database context
         }
 
-        public AccountController(ApplicationUserManager userManager, ApplicationSignInManager signInManager )
+        public AccountController(ApplicationUserManager userManager, ApplicationSignInManager signInManager)
         {
             UserManager = userManager;
             SignInManager = signInManager;
+            _context = new ApplicationDbContext();
         }
 
         public ApplicationSignInManager SignInManager
@@ -34,9 +39,9 @@ namespace Vidly.Controllers
             {
                 return _signInManager ?? HttpContext.GetOwinContext().Get<ApplicationSignInManager>();
             }
-            private set 
-            { 
-                _signInManager = value; 
+            private set
+            {
+                _signInManager = value;
             }
         }
 
@@ -57,46 +62,76 @@ namespace Vidly.Controllers
         [AllowAnonymous]
         public ActionResult Login(string returnUrl)
         {
+            // 🔄 BYPASS PROTECTION: If cookie is already present, push them straight to the catalog
+            if (Request.IsAuthenticated)
+            {
+                return RedirectToAction("Index", "Movies");
+            }
+
             ViewBag.ReturnUrl = returnUrl;
-            return View();
+
+            var viewModel = new AccountWorkspaceViewModel
+            {
+                Login = new LoginViewModel(),
+                Register = new RegisterViewModel()
+            };
+
+            return View(viewModel);
         }
 
-        //
         // POST: /Account/Login
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Login(LoginViewModel model, string returnUrl)
+        public async Task<ActionResult> Login(AccountWorkspaceViewModel model, string returnUrl)
         {
-            if (!ModelState.IsValid)
+            // Validate specifically against the nested Login property fields
+            if (!ModelState.IsValidField("Login"))
             {
+                model.Register = new RegisterViewModel();
                 return View(model);
             }
 
-            // This doesn't count login failures towards account lockout
-            // To enable password failures to trigger account lockout, change to shouldLockout: true
-            var result = await SignInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, shouldLockout: false);
+            // Access the credentials via model.Login
+            var result = await SignInManager.PasswordSignInAsync(model.Login.Email, model.Login.Password, model.Login.RememberMe, shouldLockout: false);
             switch (result)
             {
                 case SignInStatus.Success:
-                    return RedirectToLocal(returnUrl);
+                    var user = await UserManager.FindByEmailAsync(model.Login.Email);
+                    if (user != null)
+                    {
+                        var isUserAdmin = await UserManager.IsInRoleAsync(user.Id, "CanManageMovies");
+                        if (isUserAdmin)
+                        {
+                            // Admins bypass standard portals and land directly on the Movies management screen
+                            return RedirectToAction("Index", "Movies");
+                        }
+                    }
+
+                    // Default safe landing page for regular users
+                    return RedirectToAction("Index", "Movies");
+
                 case SignInStatus.LockedOut:
                     return View("Lockout");
+
                 case SignInStatus.RequiresVerification:
-                    return RedirectToAction("SendCode", new { ReturnUrl = returnUrl, RememberMe = model.RememberMe });
+                    return RedirectToAction("SendCode", new { ReturnUrl = returnUrl, RememberMe = model.Login.RememberMe });
+
                 case SignInStatus.Failure:
                 default:
-                    ModelState.AddModelError("", "Invalid login attempt.");
+                    // 🟢 SWEETALERT INTEGRATION: Intercept failure state and push it into TempData
+                    TempData["LoginError"] = "Invalid credentials. Please verify your clearance parameters and try again.";
+
+                    // Reset the registration field layout safely before re-displaying errors
+                    model.Register = new RegisterViewModel();
                     return View(model);
             }
         }
 
-        //
         // GET: /Account/VerifyCode
         [AllowAnonymous]
         public async Task<ActionResult> VerifyCode(string provider, string returnUrl, bool rememberMe)
         {
-            // Require that the user has already logged in via username/password or external login
             if (!await SignInManager.HasBeenVerifiedAsync())
             {
                 return View("Error");
@@ -116,11 +151,7 @@ namespace Vidly.Controllers
                 return View(model);
             }
 
-            // The following code protects for brute force attacks against the two factor codes. 
-            // If a user enters incorrect codes for a specified amount of time then the user account 
-            // will be locked out for a specified amount of time. 
-            // You can configure the account lockout settings in IdentityConfig
-            var result = await SignInManager.TwoFactorSignInAsync(model.Provider, model.Code, isPersistent:  model.RememberMe, rememberBrowser: model.RememberBrowser);
+            var result = await SignInManager.TwoFactorSignInAsync(model.Provider, model.Code, isPersistent: model.RememberMe, rememberBrowser: model.RememberBrowser);
             switch (result)
             {
                 case SignInStatus.Success:
@@ -142,7 +173,6 @@ namespace Vidly.Controllers
             return View();
         }
 
-        //
         // POST: /Account/Register
         [HttpPost]
         [AllowAnonymous]
@@ -155,21 +185,54 @@ namespace Vidly.Controllers
                 var result = await UserManager.CreateAsync(user, model.Password);
                 if (result.Succeeded)
                 {
-                    await SignInManager.SignInAsync(user, isPersistent:false, rememberBrowser:false);
-                    
-                    // For more information on how to enable account confirmation and password reset please visit https://go.microsoft.com/fwlink/?LinkID=320771
-                    // Send an email with this link
-                    // string code = await UserManager.GenerateEmailConfirmationTokenAsync(user.Id);
-                    // var callbackUrl = Url.Action("ConfirmEmail", "Account", new { userId = user.Id, code = code }, protocol: Request.Url.Scheme);
-                    // await UserManager.SendEmailAsync(user.Id, "Confirm your account", "Please confirm your account by clicking <a href=\"" + callbackUrl + "\">here</a>");
+                    //Store a success flag for our JavaScript to look for
+                    TempData["RegistrationSuccess"] = true;
 
-                    return RedirectToAction("Index", "Home");
+                    //Redirect to the Login action so your unified view loads!
+                    return RedirectToAction("Login", "Account");
                 }
                 AddErrors(result);
             }
 
-            // If we got this far, something failed, redisplay form
-            return View(model);
+            // If validation fails before submission, reload the unified workspace view with errors
+            return View("Login", model);
+        }
+
+        // GET: /Account/UserProfile
+        // 🎯 NEW FEATURE: Secure endpoint allowing members to verify profile boundaries
+        [Authorize]
+        public ActionResult UserProfile()
+        {
+            var viewModel = new UserProfileViewModel
+            {
+                Email = User.Identity.GetUserName(),
+                IsAdmin = User.IsInRole("CanManageMovies")
+            };
+
+            return View(viewModel);
+        }
+
+        // GET: /Account/MyProfile
+        // 🎯 STEP 4 FEATURE: Tracks personal lease transaction history for logged-in clients
+        [Authorize]
+        public ActionResult MyProfile()
+        {
+            var userEmail = User.Identity.GetUserName();
+
+            // Grab the specific customer record matching this account email
+            var customerProfile = _context.Customers
+                .FirstOrDefault(c => c.Email == userEmail);
+
+            if (customerProfile == null)
+                return HttpNotFound("No matching customer record has been initialized for this account profile yet.");
+
+            // Extract real-time rented movies that have not been marked returned yet
+            var myRentals = _context.Rentals
+                .Where(r => r.Customer.Id == customerProfile.Id && r.DateReturned == null)
+                .Select(r => r.Movie)
+                .ToList();
+
+            return View(myRentals);
         }
 
         //
@@ -205,19 +268,9 @@ namespace Vidly.Controllers
                 var user = await UserManager.FindByNameAsync(model.Email);
                 if (user == null || !(await UserManager.IsEmailConfirmedAsync(user.Id)))
                 {
-                    // Don't reveal that the user does not exist or is not confirmed
                     return View("ForgotPasswordConfirmation");
                 }
-
-                // For more information on how to enable account confirmation and password reset please visit https://go.microsoft.com/fwlink/?LinkID=320771
-                // Send an email with this link
-                // string code = await UserManager.GeneratePasswordResetTokenAsync(user.Id);
-                // var callbackUrl = Url.Action("ResetPassword", "Account", new { userId = user.Id, code = code }, protocol: Request.Url.Scheme);		
-                // await UserManager.SendEmailAsync(user.Id, "Reset Password", "Please reset your password by clicking <a href=\"" + callbackUrl + "\">here</a>");
-                // return RedirectToAction("ForgotPasswordConfirmation", "Account");
             }
-
-            // If we got this far, something failed, redisplay form
             return View(model);
         }
 
@@ -251,7 +304,6 @@ namespace Vidly.Controllers
             var user = await UserManager.FindByNameAsync(model.Email);
             if (user == null)
             {
-                // Don't reveal that the user does not exist
                 return RedirectToAction("ResetPasswordConfirmation", "Account");
             }
             var result = await UserManager.ResetPasswordAsync(user.Id, model.Code, model.Password);
@@ -278,7 +330,6 @@ namespace Vidly.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult ExternalLogin(string provider, string returnUrl)
         {
-            // Request a redirect to the external login provider
             return new ChallengeResult(provider, Url.Action("ExternalLoginCallback", "Account", new { ReturnUrl = returnUrl }));
         }
 
@@ -309,7 +360,6 @@ namespace Vidly.Controllers
                 return View();
             }
 
-            // Generate the token and send it
             if (!await SignInManager.SendTwoFactorCodeAsync(model.SelectedProvider))
             {
                 return View("Error");
@@ -328,7 +378,6 @@ namespace Vidly.Controllers
                 return RedirectToAction("Login");
             }
 
-            // Sign in the user with this external login provider if the user already has a login
             var result = await SignInManager.ExternalSignInAsync(loginInfo, isPersistent: false);
             switch (result)
             {
@@ -340,7 +389,6 @@ namespace Vidly.Controllers
                     return RedirectToAction("SendCode", new { ReturnUrl = returnUrl, RememberMe = false });
                 case SignInStatus.Failure:
                 default:
-                    // If the user does not have an account, then prompt the user to create an account
                     ViewBag.ReturnUrl = returnUrl;
                     ViewBag.LoginProvider = loginInfo.Login.LoginProvider;
                     return View("ExternalLoginConfirmation", new ExternalLoginConfirmationViewModel { Email = loginInfo.Email });
@@ -361,7 +409,6 @@ namespace Vidly.Controllers
 
             if (ModelState.IsValid)
             {
-                // Get the information about the user from the external login provider
                 var info = await AuthenticationManager.GetExternalLoginInfoAsync();
                 if (info == null)
                 {
@@ -392,7 +439,7 @@ namespace Vidly.Controllers
         public ActionResult LogOff()
         {
             AuthenticationManager.SignOut(DefaultAuthenticationTypes.ApplicationCookie);
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Login", "Account");
         }
 
         //
@@ -418,13 +465,18 @@ namespace Vidly.Controllers
                     _signInManager.Dispose();
                     _signInManager = null;
                 }
+
+                if (_context != null)
+                {
+                    _context.Dispose();
+                    _context = null;
+                }
             }
 
             base.Dispose(disposing);
         }
 
         #region Helpers
-        // Used for XSRF protection when adding external logins
         private const string XsrfKey = "XsrfId";
 
         private IAuthenticationManager AuthenticationManager
@@ -449,7 +501,7 @@ namespace Vidly.Controllers
             {
                 return Redirect(returnUrl);
             }
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Movies");
         }
 
         internal class ChallengeResult : HttpUnauthorizedResult

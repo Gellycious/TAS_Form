@@ -1,17 +1,66 @@
 ﻿@model Vidly.Models.Customer
-
 @{
-    ViewBag.Title = Model.Name;
+    ViewBag.Title = "Customer Profile Clearance Details";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2>@Model.Name</h2>
+<div class="container-fluid bg-dark text-light min-vh-100 py-5">
+    <div class="container" style="max-width: 700px;">
 
-<ul>
-    <li>Membership Type: @Model.MembershipType.Name</li>
-    @* We only show birthdate if it's not NULL in the database *@
-    @if (Model.Birthdate.HasValue)
-    {
-        <li>Birthdate: @Model.Birthdate.Value.ToShortDateString()</li>
-    }
-</ul>
+        <div class="mb-3">
+            @Html.ActionLink("➔ Back to Registry List", "Index", "Customers", null, new { @class = "text-info text-decoration-none small fw-bold" })
+        </div>
+
+        <div class="card bg-secondary bg-opacity-10 border border-secondary border-opacity-30 shadow-lg rounded-3 overflow-hidden">
+            <div class="card-header bg-primary bg-opacity-20 border-bottom border-secondary p-4">
+                <h3 class="text-white m-0 fw-bold">
+                    <i class="fas fa-user-shield text-info me-2"></i>Customer Account Statement
+                </h3>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted small fw-bold uppercase-tracking">Full Identity Name:</div>
+                    <div class="col-sm-8 text-white fw-bold fs-5">@Model.Name</div>
+                </div>
+
+                <hr class="border-secondary border-opacity-30">
+
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted small fw-bold">Membership Plan:</div>
+                    <div class="col-sm-8 text-info fw-bold">
+                        <span class="badge bg-info bg-opacity-10 text-info px-3 py-2 rounded-2 border border-info border-opacity-20">
+                            @Model.MembershipType.Name Tier Account
+                        </span>
+                    </div>
+                </div>
+
+                <hr class="border-secondary border-opacity-30">
+
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted small fw-bold">Birthdate Record:</div>
+                    <div class="col-sm-8 text-white-50">
+                        @(Model.Birthdate.HasValue ? Model.Birthdate.Value.ToString("MMMM dd, yyyy") : "No date information filed on system record statement.")
+                    </div>
+                </div>
+
+                <hr class="border-secondary border-opacity-30">
+
+                <div class="row align-items-center">
+                    <div class="col-sm-4 text-muted small fw-bold">Newsletter Subscription:</div>
+                    <div class="col-sm-8">
+                        @if (Model.IsSubscribedToNewsletter)
+                        {
+                            <span class="badge bg-success text-white px-3 py-1.5 rounded-pill small fw-bold">Active Subscriber</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary text-white-50 px-3 py-1.5 rounded-pill small">Opted Out</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

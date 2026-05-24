@@ -1,15 +1,68 @@
 ﻿@model Vidly.Models.Movie
-
 @{
-    ViewBag.Title = Model.Name;
+    ViewBag.Title = "Movie Details Profile Statement";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2>@Model.Name</h2>
+<div class="container-fluid bg-dark text-light min-vh-100 py-5">
+    <div class="container" style="max-width: 650px;">
 
-<ul>
-    <li>Genre: @Model.Genre.Name</li>
-    <li>Release Date: @Model.ReleaseDate.ToShortDateString()</li>
-    <li>Date Added: @Model.DateAdded.ToShortDateString()</li>
-    <li>Number in Stock: @Model.NumberInStock</li>
-</ul>
+        <div class="mb-3">
+            @Html.ActionLink("➔ Back to Movies Inventory Catalog", "Index", "Movies", null, new { @class = "text-info text-decoration-none small fw-bold" })
+        </div>
+
+        <div class="card bg-secondary bg-opacity-10 border border-secondary border-opacity-30 shadow-lg rounded-3 overflow-hidden">
+            <div class="card-header bg-primary bg-opacity-20 border-bottom border-secondary p-4">
+                <h3 class="text-white m-0 fw-bold">
+                    <i class="fas fa-video text-info me-2"></i>Media Asset Properties
+                </h3>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted small fw-bold text-uppercase">Asset Title Name:</div>
+                    <div class="col-sm-8 text-white fw-bold fs-5">@Model.Name</div>
+                </div>
+
+                <hr class="border-secondary border-opacity-30">
+
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted small fw-bold text-uppercase">Genre Type:</div>
+                    <div class="col-sm-8 text-info fw-bold">
+                        @(Model.Genre != null ? Model.Genre.Name : "Unassigned Classification")
+                    </div>
+                </div>
+
+                <hr class="border-secondary border-opacity-30">
+
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted small fw-bold text-uppercase">Release Timestamp:</div>
+                    <div class="col-sm-8 text-white-50">
+                        @string.Format("{0:MMMM dd, yyyy}", Model.ReleaseDate)
+                    </div>
+                </div>
+
+                <hr class="border-secondary border-opacity-30">
+
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-muted small fw-bold text-uppercase">Archived Date Added:</div>
+                    <div class="col-sm-8 text-white-50">
+                        @string.Format("{0:MMMM dd, yyyy, hh:mm tt}", Model.DateAdded)
+                    </div>
+                </div>
+
+                <hr class="border-secondary border-opacity-30">
+
+                <div class="row">
+                    <div class="col-sm-4 text-muted small fw-bold text-uppercase">Stock Balance Status:</div>
+                    <div class="col-sm-8">
+                        <span class="badge bg-dark border border-secondary text-light px-3 py-2 rounded-2">
+                            @Model.NumberInStock Total Assigned Units Left
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

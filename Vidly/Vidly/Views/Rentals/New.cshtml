@@ -1,0 +1,219 @@
+﻿@{
+    ViewBag.Title = "New Movie Rental Order";
+}
+
+<div class="container-fluid bg-dark text-light min-vh-100 py-5">
+    <div class="container">
+
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+
+                <h2 class="text-white mb-4 fw-bold border-bottom border-secondary pb-3">
+                    Initialize a New Video Lease Order
+                </h2>
+
+                <form id="newRentalForm" class="mt-4">
+
+                    <div class="alert alert-primary bg-dark border-primary text-info mb-4 shadow-sm">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Lease Session Identity Securely Configured:</strong> This order transaction will be archived under your registered login email profile statement instantly.
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label class="form-label text-success fw-bold fs-5 mb-2">Search for Available Movies to Checkout</label>
+                        <input id="movieInput" name="movie" type="text" value="" class="form-control form-control-lg bg-dark text-light border-secondary shadow-sm" placeholder="Type target film name to check current stock availability..." autocomplete="off" />
+                    </div>
+
+                    <div class="mb-4">
+                        <ul id="moviesList" class="list-group bg-transparent border-0 shadow-sm rounded"></ul>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit" class="btn btn-primary btn-lg fw-bold px-5 py-3 shadow">
+                            Submit Order Transaction
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section scripts
+{
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Front-end View Model tracking payload state maps
+            var vm = {
+                customerId: 0,
+                movieIds: []
+            };
+
+            // Capture Customer Selection Changes
+            $("#customer").change(function () {
+                vm.customerId = parseInt($(this).val()) || 0;
+            });
+
+            // Capture Movie Dropdown Selections
+            $("#movie").change(function () {
+                var selectElement = $(this);
+                var selectedOption = selectElement.find("option:selected");
+
+                var movieId = parseInt(selectElement.val());
+                var movieName = selectedOption.text().trim();
+                var movieGenre = selectedOption.data("genre");
+                var movieStock = parseInt(selectedOption.data("stock"));
+
+                // Guard check: Exit if the empty default option is clicked
+                if (!movieId) {
+                    hidePreviewCard();
+                    return;
+                }
+
+                // 1. Prevent duplicate selection attempts
+                if (vm.movieIds.indexOf(movieId) !== -1) {
+                    Swal.fire("Notice", "This movie is already present inside your selection queue list.", "info");
+                    selectElement.val("");
+                    return;
+                }
+
+                // 2. Validate real-time in-memory stock count availability rules
+                if (movieStock <= 0) {
+                    Swal.fire("Out of Stock", "This movie has no available copies left in inventory.", "error");
+                    selectElement.val("");
+                    return;
+                }
+
+                // 3. Simulate stock reduction in cache registry
+                var updatedStock = movieStock - 1;
+                selectedOption.data("stock", updatedStock);
+
+                // 4. Populating and Displaying the Details Preview Panel Card
+                $("#previewTitle").text(movieName);
+                $("#previewGenre").text(movieGenre);
+
+                if (updatedStock === 0) {
+                    $("#previewStock").removeClass().addClass("text-danger fw-bold").text("Out of stock (Staged)");
+                } else {
+                    $("#previewStock").removeClass().addClass("text-success fw-bold").text(updatedStock + " units");
+                }
+
+                // Smoothly swap placeholders with the active view layout container
+                $("#cardPlaceholder").hide();
+                $("#movieDetailsCard").fadeIn(200);
+
+                // 5. Append row object structure to the queue displaying the item inventory stock quantities
+                var listItem = $("<li class='list-group-item list-group-item-secondary d-flex justify-content-between align-items-center' data-id='" + movieId + "'>" +
+                    "<div>" +
+                    "<strong>" + movieName + "</strong> " +
+                    "<small class='text-muted d-block'>Genre: " + movieGenre + "</small>" +
+                    "</div>" +
+                    "<div class='d-flex align-items-center'>" +
+                    "<span class='badge bg-dark text-white me-3 px-2 py-1.5'>Stock Logged: 1 unit</span>" +
+                    "<button type='button' class='btn btn-sm btn-outline-danger js-remove-item'>&times;</button>" +
+                    "</div>" +
+                    "</li>");
+
+                $("#movies").append(listItem);
+                vm.movieIds.push(movieId);
+
+                // Reset selection cursor for next search interaction
+                selectElement.val("");
+            });
+
+            // Handle Row Item Removal Tracking Triggers
+            $("#movie").change(function () {
+                var selectElement = $(this);
+                var selectedOption = selectElement.find("option:selected");
+
+                var movieId = parseInt(selectElement.val());
+                var movieName = selectedOption.text().trim();
+
+                if (!movieId) return;
+
+                //  RIGHT PLACE: Intercepts duplicates BEFORE pushing to the staging queue list
+                if (vm.movieIds.indexOf(movieId) !== -1) {
+                    Swal.fire("Notice", "This movie is already present inside your selection queue list.", "info");
+                    selectElement.val("");
+                    return;
+                }
+
+                // ... (rest of your stock tracking reduction code and appending to the list goes here)
+                vm.movieIds.push(movieId);
+                selectElement.val("");
+            });
+
+            function hidePreviewCard() {
+                $("#movieDetailsCard").hide();
+                $("#cardPlaceholder").fadeIn(200);
+            }
+
+            // Handle AJAX Submission Processing
+            // Handle AJAX Submission Processing
+            $("#newRental").submit(function (e) {
+                e.preventDefault();
+
+                // Guardrail 1: Ensure a customer profile was actively picked
+                if (vm.customerId === 0) {
+                    Swal.fire("Selection Required", "Please pick a target profile customer from the list menu.", "warning");
+                    return;
+                }
+
+                //  FIXED: Replaced the broken duplicate block with an empty list check
+                if (vm.movieIds.length === 0) {
+                    Swal.fire("Empty Queue", "Please pick at least one movie to rent before submitting.", "warning");
+                    return;
+                }
+
+                $.ajax({
+                    url: "/api/newRentals",
+                    method: "POST",
+                    data: vm
+                })
+                    .done(function () {
+                        // 1. Permanently record the simulated front-end stock adjustments onto the dropdown elements
+                        $.each(vm.movieIds, function (index, id) {
+                            var option = $("#movie").find("option[value='" + id + "']");
+                            if (option.length > 0) {
+                                var stagedStock = parseInt(option.data("stock"));
+                                option.attr("data-stock", stagedStock);
+                                option.data("stock", stagedStock);
+
+                                if (stagedStock <= 0) {
+                                    option.text(option.text().replace(" (Out of Stock)", "") + " (Out of Stock)");
+                                }
+                            }
+                        });
+
+                        // 2. Fire the success alert
+                        Swal.fire({
+                            title: "Success!",
+                            text: "All movies have been recorded and inventory balances have been deducted.",
+                            icon: "success",
+                            confirmButtonColor: "#212529"
+                        }).then((result) => {
+                            // 3. Reset form states and trigger clean cache reload
+                            if (result.isConfirmed || result.isDismissed) {
+                                $("#customer").val("");
+                                $("#movie").val("");
+                                $("#movies").empty();
+                                hidePreviewCard();
+                                vm.movieIds = [];
+
+                                // Hard refresh the current viewport tab to secure real-time alignment
+                                window.location.reload();
+                            }
+                        });
+                    })
+                    .fail(function () {
+                        Swal.fire("Transaction Error", "Failed to finalize transactions. Confirm movie stock availability balances inside your database.", "error");
+                    });
+            });
+        });
+    </script>
+}
